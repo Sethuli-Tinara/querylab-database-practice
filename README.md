@@ -1,6 +1,6 @@
 # QueryLab
 
-A browser-based practice workspace for Database Systems (5COSC020W). It includes 72 original multiple-choice questions across ER diagrams, relational mapping, SQL essentials, joins, aggregates and subqueries, and MongoDB and JSON.
+A browser-based practice workspace for Database Systems (5COSC020W). It includes 72 general multiple-choice questions and a 24-question mock paper based on the supplied logical ERD and city_library.books reference sheet.
 
 ## Open locally
 
@@ -28,6 +28,7 @@ Official guide: https://docs.github.com/en/pages/getting-started-with-github-pag
 ## Using the workspace
 
 - Start a mixed quiz from Overview, or choose a topic and length in Practice quizzes.
+- Open Mock paper for two sections, reference materials, an elapsed-time clock and explanations. The mock questions are original practice questions based on the archived reference sheet.
 - Select an answer to see feedback and an explanation. Keys 1–4 also select answers.
 - Review mistakes to retry missed questions. A correct answer removes a question from the mistake list.
 - Progress shows submitted answers, completed quizzes and topic accuracy. Clear saved progress from the Progress page if needed.

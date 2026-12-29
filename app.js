@@ -21,7 +21,7 @@ const ICONS = {
 const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || "") + '</svg>';
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const topicById = id => TOPICS.find(t => t.id === id);
-const questionById = id => QUESTIONS.find(q => q.id === id);
+const questionById = id => [...QUESTIONS, ...MOCK_QUESTIONS].find(q => q.id === id);
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = "querylab-progress-v1";
 let storageAvailable = true;
@@ -47,14 +47,14 @@ const accuracy = attempts => attempts.length ? Math.round(100 * attempts.filter(
 const accuracyText = attempts => accuracy(attempts) === null ? "—" : accuracy(attempts) + "%";
 const navItems = [
   ["overview", "Overview", "home"], ["practice", "Practice quizzes", "quiz"],
-  ["review", "Review mistakes", "review"], ["progress", "Progress", "chart"]
+  ["mock", "Mock paper", "book"], ["review", "Review mistakes", "review"], ["progress", "Progress", "chart"]
 ];
 let quiz = null;
 let route = "overview";
 let selectedTopic = "mixed";
 let selectedLength = 10;
 function renderNav() {
-  const active = route === "quiz" ? "practice" : route.startsWith("topic/") ? "practice" : route;
+  const active = route === "quiz" ? (quiz?.kind === "mock" ? "mock" : "practice") : route.startsWith("topic/") ? "practice" : route;
   $("main-nav").innerHTML = navItems.map(([id, name, symbol]) =>
     '<button class="nav-btn ' + (active === id ? "active" : "") + '" data-go="' + id + '"' +
     (active === id ? ' aria-current="page"' : "") + '>' + icon(symbol) + '<span>' + name + '</span></button>').join("");
@@ -93,9 +93,12 @@ function overview() {
     '<button class="primary" data-action="mixed">' + icon("play") + ' Start practice quiz ' + icon("arrow") + '</button></div>' +
     '<img class="hero-art" src="database-art.svg" alt="" aria-hidden="true"></section>' +
     '<section class="stats" aria-label="Workspace summary">' +
-    stat("quiz", QUESTIONS.length, "Practice questions", "#eee9ff", "#684be5") +
+    stat("quiz", QUESTIONS.length + MOCK_QUESTIONS.length, "Practice questions", "#eee9ff", "#684be5") +
     stat("layers", TOPICS.length, "Study topics", "#e2f4ef", "#168a83") +
     stat("target", accuracyText(progress.attempts), "Overall accuracy", "#fff0dc", "#a46920") + '</section>' +
+    '<section class="mock-callout"><span class="topic-icon" style="background:#e9e2ff;color:#684be5">' + icon("book") +
+    '</span><div><h2>Mock paper practice</h2><p>24 questions using the archived ER diagram and MongoDB collection.</p></div>' +
+    '<button class="secondary" data-go="mock">Open mock paper ' + icon("arrow") + '</button></section>' +
     '<section><div class="section-head"><div><h2>Explore topics</h2><p>Choose a subject to practise at your own pace.</p></div>' +
     '<button class="text-btn" data-go="practice">Quiz options ' + icon("arrow") + '</button></div>' +
     '<div class="topic-grid">' + TOPICS.map(topicCard).join("") + '</div></section>';
@@ -128,8 +131,8 @@ function updateLengthNote() {
 function startQuiz(pool, count, title, kind = "practice") {
   if (!pool.length) return;
   quiz = {
-    title, kind, index: 0, answers: [], done: false,
-    questions: shuffle(pool).slice(0, count).map(q => ({...q, options: shuffle(q.options)}))
+    title, kind, index: 0, answers: [], done: false, started: Date.now(),
+    questions: (kind === "mock" ? [...pool] : shuffle(pool)).slice(0, count).map(q => ({...q, options: shuffle(q.options)}))
   };
   go("quiz");
 }
@@ -137,13 +140,39 @@ function startSelected() {
   const pool = selectedTopic === "mixed" ? QUESTIONS : QUESTIONS.filter(q => q.topic === selectedTopic);
   startQuiz(pool, selectedLength, selectedTopic === "mixed" ? "Mixed practice" : topicById(selectedTopic).name);
 }
+function referencePanel(reference, expanded = false) {
+  if (!reference) return "";
+  const isERD = reference === "erd";
+  return '<details class="reference-panel"' + (expanded ? " open" : "") + '><summary>' + (isERD ? "Reference · Logical ER diagram" : "Reference · city_library.books") +
+    '</summary>' + (isERD ?
+      '<div class="diagram-scroll"><img src="mock-erd.svg" alt="Logical ER diagram showing Dept, Emp and Device, with keys and relationship cardinalities"></div>' :
+      '<pre class="book-data">' + escapeHTML(JSON.stringify(MOCK_BOOKS, null, 2)) + '</pre>') + '</details>';
+}
+function mockView() {
+  return '<div class="page-intro"><h1 class="page-title">Mock paper practice</h1>' +
+    '<p class="page-sub">Practise interpreting the reference materials from the archived mock paper.</p></div>' +
+    '<section class="panel"><h2>Mock paper 01 · ERD &amp; JSON</h2>' +
+    '<p class="page-sub">24 original practice questions in two sections. An elapsed-time clock runs during the paper. Answers and explanations appear after each question.</p>' +
+    '<div class="mock-sections"><div><strong>Section A</strong><span>Logical ER diagram · 12 questions</span></div>' +
+    '<div><strong>Section B</strong><span>MongoDB collection · 12 questions</span></div></div>' +
+    '<button class="primary" data-action="mock-start">' + icon("play") + ' Start mock paper</button>' +
+    '<p class="page-sub">These questions are original practice based on the supplied reference sheet. They are not verified copies of Blackboard exam questions.</p></section>' +
+    '<div class="section-head"><h2>Reference materials</h2></div>' + referencePanel("erd", true) + referencePanel("mongo");
+}
+function elapsedText() {
+  const seconds = Math.max(0, Math.floor((Date.now() - quiz.started) / 1000));
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+setInterval(() => {
+  if (route === "quiz" && quiz?.kind === "mock" && !quiz.done && $("elapsed")) $("elapsed").textContent = elapsedText();
+}, 1000);
 function quizView() {
   if (!quiz) return '<div class="panel empty"><h2>No active quiz</h2><button class="primary" data-go="practice">Set up a quiz</button></div>';
   if (quiz.done) {
     const correct = quiz.answers.filter(a => a.correct).length;
     return '<div class="quiz-wrap"><section class="panel empty"><span class="stat-icon" style="background:#eee9ff;color:#684be5;margin:auto">' +
       icon("check") + '</span><h2>Quiz complete</h2><p>' + escapeHTML(quiz.title) + ' · ' + correct + ' of ' + quiz.questions.length +
-      ' correct</p><div class="quiz-actions" style="justify-content:center"><button class="primary" data-go="practice">Start another quiz ' + icon("arrow") +
+      ' correct' + (quiz.kind === "mock" ? ' · Time ' + quiz.elapsed : "") + '</p><div class="quiz-actions" style="justify-content:center"><button class="primary" data-go="practice">Start another quiz ' + icon("arrow") +
       '</button><button class="secondary" data-go="review">Review mistakes</button></div></section>' +
       '<div class="section-head"><h2>Answer summary</h2></div><section class="panel">' +
       quiz.questions.map((q, i) => '<div class="review-item"><span class="pill" style="background:' +
@@ -156,11 +185,12 @@ function quizView() {
   const answer = quiz.answers[quiz.index];
   const t = topicById(q.topic);
   return '<div class="quiz-wrap"><div class="page-intro"><h1 class="page-title">' + escapeHTML(quiz.title) +
-    '</h1><p class="page-sub">Select one answer to continue.</p></div>' +
+    '</h1><p class="page-sub">' + (quiz.kind === "mock" ? (q.reference === "erd" ? "Section A · Logical ER diagram" : "Section B · MongoDB") : "Select one answer to continue.") + '</p></div>' +
     '<div class="quiz-meta"><span>Question ' + (quiz.index+1) + ' of ' + quiz.questions.length +
-    '</span><span class="pill" style="background:' + t.tint + ';color:' + t.color + '">' + escapeHTML(t.name) + '</span></div>' +
+    '</span>' + (quiz.kind === "mock" ? '<span>Elapsed <b id="elapsed">' + elapsedText() + '</b></span>' : "") +
+    '<span class="pill" style="background:' + t.tint + ';color:' + t.color + '">' + escapeHTML(t.name) + '</span></div>' +
     '<div class="progress-track"><div class="progress-fill" style="width:' + ((quiz.index + (answer ? 1 : 0)) / quiz.questions.length * 100) + '%"></div></div>' +
-    '<section class="panel"><h2 class="quiz-question">' + escapeHTML(q.question) + '</h2><div class="answers">' +
+    referencePanel(q.reference) + '<section class="panel"><h2 class="quiz-question">' + escapeHTML(q.question) + '</h2><div class="answers">' +
     q.options.map((o, i) => {
       const cls = answer ? (o === q.correct ? "correct" : o === answer.choice ? "wrong" : "") : "";
       return '<button class="answer ' + cls + '" data-answer="' + i + '"' + (answer ? " disabled" : "") +
@@ -187,6 +217,7 @@ function answerQuestion(index) {
 function nextQuestion() {
   if (!quiz || quiz.done || !quiz.answers[quiz.index]) return;
   if (quiz.index + 1 >= quiz.questions.length) {
+    quiz.elapsed = elapsedText();
     quiz.done = true;
     progress.sessions.unshift({title:quiz.title, count:quiz.questions.length, correct:quiz.answers.filter(a => a.correct).length, date:Date.now()});
     save();
@@ -201,7 +232,8 @@ function reviewView() {
       ' to review</h2><button class="primary" data-action="retry">' + icon("review") + ' Retry mistakes</button></div>' +
       missed.map(q => '<div class="review-item"><span class="pill" style="background:' + topicById(q.topic).tint + ';color:' +
         topicById(q.topic).color + '">' + escapeHTML(topicById(q.topic).name) + '</span><h3>' + escapeHTML(q.question) +
-        '</h3><p>Answer · ' + escapeHTML(q.correct) + '</p><p>' + escapeHTML(q.explanation) + '</p></div>').join("") + '</section>' :
+        '</h3><p>Answer · ' + escapeHTML(q.correct) + '</p><p>' + escapeHTML(q.explanation) + '</p>' +
+        referencePanel(q.reference) + '</div>').join("") + '</section>' :
       '<section class="panel empty"><span class="stat-icon" style="background:#e4f5e9;color:#24784a;margin:auto">' +
       icon("check") + '</span><h2>No mistakes to review</h2><p>Missed questions will appear here after you answer them.</p>' +
       '<button class="primary" data-go="practice">Practice quizzes ' + icon("arrow") + '</button></section>');
@@ -224,19 +256,19 @@ function progressView() {
     '</section><div class="quiz-actions"><button class="secondary" data-action="reset">Clear saved progress</button></div>';
 }
 function render() {
-  const names = {overview:"Overview", practice:"Practice quizzes", review:"Review mistakes", progress:"Progress", quiz:"Practice quiz"};
+  const names = {overview:"Overview", practice:"Practice quizzes", mock:"Mock paper", review:"Review mistakes", progress:"Progress", quiz:"Practice quiz"};
   const topic = route.startsWith("topic/") ? topicById(route.split("/")[1]) : null;
   $("crumb").textContent = topic ? topic.name : names[route] || "Overview";
   renderNav();
   $("main").innerHTML = route === "overview" ? overview() :
     route === "practice" || route.startsWith("topic/") ? setup() :
-    route === "quiz" ? quizView() : route === "review" ? reviewView() :
+    route === "mock" ? mockView() : route === "quiz" ? quizView() : route === "review" ? reviewView() :
     route === "progress" ? progressView() : overview();
   updateLengthNote();
 }
 function readRoute() {
   const next = location.hash.slice(1) || "overview";
-  route = ["overview","practice","review","progress","quiz"].includes(next) ||
+  route = ["overview","practice","mock","review","progress","quiz"].includes(next) ||
     (next.startsWith("topic/") && topicById(next.split("/")[1])) ? next : "overview";
   closeMenu();
   render();
@@ -252,6 +284,7 @@ document.addEventListener("click", event => {
   if (button.dataset.answer !== undefined) { answerQuestion(Number(button.dataset.answer)); return; }
   switch (button.dataset.action) {
     case "mixed": startQuiz(QUESTIONS, 10, "Mixed practice"); break;
+    case "mock-start": startQuiz(MOCK_QUESTIONS, MOCK_QUESTIONS.length, "Mock paper 01 · ERD & JSON", "mock"); break;
     case "start": startSelected(); break;
     case "next": nextQuestion(); break;
     case "retry": startQuiz(progress.mistakes.map(questionById).filter(Boolean), progress.mistakes.length, "Mistake review", "review"); break;

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 370" role="img" aria-labelledby="title desc">
+  <title id="title">Mock paper logical ER diagram</title>
+  <desc id="desc">Dept has zero or many Emp rows, each Emp has zero or one Dept. An Emp manages zero or many other employees, each with zero or one manager. Each Device belongs to exactly one Emp, and each Emp has zero or many devices.</desc>
+  <g fill="#fff" stroke="#7868ae" stroke-width="1.5">
+    <rect x="12" y="88" width="150" height="116" rx="6"/>
+    <rect x="265" y="45" width="164" height="252" rx="6"/>
+    <rect x="535" y="130" width="153" height="180" rx="6"/>
+  </g>
+  <g fill="#eee9ff"><path d="M18 88h138q6 0 6 6v22H12V94q0-6 6-6"/><path d="M271 45h152q6 0 6 6v22H265V51q0-6 6-6"/><path d="M541 130h141q6 0 6 6v22H535v-22q0-6 6-6"/></g>
+  <g stroke="#7868ae" stroke-width="1.4" fill="none"><path d="M12 116h150m103-43h164m106 85h153M162 144h103M429 241h106M350 45V12h130v73h-51"/></g>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#29233f" text-anchor="middle">
+    <g font-weight="700"><text x="87" y="107">Dept</text><text x="347" y="64">Emp</text><text x="611" y="149">Device</text></g>
+    <text x="87" y="135" font-weight="700">deptNo (PK)</text><text x="87" y="153">dName</text><text x="87" y="171">dLoc</text><text x="87" y="189">createDate</text>
+    <text x="347" y="91" font-weight="700">empId (PK)</text><text x="347" y="109">fName</text><text x="347" y="127">lName</text><text x="347" y="145">position</text><text x="347" y="163">hireDate</text><text x="347" y="181">salary</text><text x="347" y="199">commPct</text><text x="347" y="217">email</text><text x="347" y="235" font-weight="700">deptNo (FK)</text><text x="347" y="253" font-weight="700">mgrId (FK)</text>
+    <text x="611" y="176" font-weight="700">deviceNo (PK)</text><text x="611" y="194">deviceMake</text><text x="611" y="212">deviceModel</text><text x="611" y="230">devicePurchDate</text><text x="611" y="248">devicePrice</text><text x="611" y="266">deviceFaults</text><text x="611" y="284" font-weight="700">empId (FK)</text>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#55458e" text-anchor="middle">
+    <text x="213" y="136">has</text><text x="180" y="159">0..1</text><text x="247" y="159">0..*</text>
+    <text x="510" y="229">0..*</text><text x="448" y="229">1..1</text><text x="492" y="257">allocated</text>
+    <text x="415" y="10">manages</text><text x="365" y="36">0..1</text><text x="466" y="101">0..*</text>
+  </g>
+</svg>
