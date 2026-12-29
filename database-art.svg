@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 270" fill="none">
+  <defs>
+    <linearGradient id="side" x1="100" y1="0" x2="318" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4934B6"/><stop offset=".25" stop-color="#765AF0"/><stop offset=".57" stop-color="#9D84FF"/><stop offset=".86" stop-color="#6850DA"/><stop offset="1" stop-color="#4230A0"/></linearGradient>
+    <linearGradient id="top" x1="140" y1="20" x2="295" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#C5B6FF"/><stop offset=".5" stop-color="#A28AFF"/><stop offset="1" stop-color="#7657ED"/></linearGradient>
+    <linearGradient id="base" x1="95" y1="224" x2="342" y2="255" gradientUnits="userSpaceOnUse"><stop stop-color="#7054E8"/><stop offset="1" stop-color="#322768"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#8D6BFF" stop-opacity=".38"/><stop offset="1" stop-color="#8D6BFF" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="220" cy="225" rx="210" ry="44" fill="url(#glow)"/>
+  <g stroke="#A18AFF" stroke-opacity=".24" stroke-width="1">
+    <path d="M25 209l190 49 197-51M47 196l190 49 175-46M73 185l189 48 139-36M29 219l163 42M83 235l193-50M124 246l194-50M166 257l194-50"/>
+    <path d="M54 111h39l20 12M329 101l25-13h41M48 160h29l22 12M343 171l24-13h42" stroke-dasharray="3 4"/>
+  </g>
+  <path d="M101 219l118-31 122 31v9l-122 32-118-32z" fill="url(#base)" stroke="#9B85FF" stroke-opacity=".5"/>
+  <path d="M101 219l118 31 122-31-122-31z" fill="#4C3D91" stroke="#9C88FF" stroke-width="1.3"/>
+  <path d="M112 219l107 27 110-28" stroke="#B7A5FF" stroke-opacity=".6"/>
+  <g>
+    <path d="M137 160v39c0 15 37 27 82 27s82-12 82-27v-39z" fill="url(#side)" stroke="#AC98FF" stroke-width="1.2"/>
+    <ellipse cx="219" cy="160" rx="82" ry="26" fill="url(#top)" stroke="#BBA9FF" stroke-width="1.4"/>
+    <path d="M141 201c15 13 45 21 78 21s63-8 78-21" stroke="#C1B0FF" stroke-opacity=".5"/>
+    <path d="M137 106v39c0 15 37 27 82 27s82-12 82-27v-39z" fill="url(#side)" stroke="#AC98FF" stroke-width="1.2"/>
+    <ellipse cx="219" cy="106" rx="82" ry="26" fill="url(#top)" stroke="#BBA9FF" stroke-width="1.4"/>
+    <path d="M141 147c15 13 45 21 78 21s63-8 78-21" stroke="#C1B0FF" stroke-opacity=".5"/>
+    <path d="M137 51v39c0 15 37 27 82 27s82-12 82-27V51z" fill="url(#side)" stroke="#AC98FF" stroke-width="1.2"/>
+    <ellipse cx="219" cy="51" rx="82" ry="26" fill="url(#top)" stroke="#C8BAFF" stroke-width="1.6"/>
+    <ellipse cx="219" cy="51" rx="64" ry="18" stroke="#E2D9FF" stroke-opacity=".65" stroke-width="1.2"/>
+    <path d="M141 92c15 13 45 21 78 21s63-8 78-21" stroke="#D5C7FF" stroke-opacity=".55"/>
+    <g fill="#D6CAFF"><circle cx="154" cy="91" r="2.3"/><circle cx="163" cy="95" r="2.3"/><circle cx="154" cy="145" r="2.3"/><circle cx="163" cy="149" r="2.3"/><circle cx="154" cy="199" r="2.3"/><circle cx="163" cy="203" r="2.3"/></g>
+  </g>
+  <g font-family="Consolas,monospace" font-size="13" font-weight="600">
+    <rect x="32" y="90" width="55" height="29" rx="8" fill="#292343" stroke="#8067D3"/><text x="43" y="109" fill="#C6B6FF">SQL</text>
+    <rect x="338" y="126" width="69" height="29" rx="8" fill="#292343" stroke="#8067D3"/><text x="348" y="145" fill="#C6B6FF">{ }</text>
+  </g>
+  <g fill="#B9A4FF"><circle cx="102" cy="56" r="2.5"/><circle cx="324" cy="53" r="2"/><circle cx="367" cy="85" r="2.5"/><circle cx="78" cy="158" r="2"/></g>
+  <g stroke="#B9A4FF" stroke-width="1.5" stroke-linecap="round"><path d="M114 24v10m-5-5h10M338 71v10m-5-5h10"/></g>
+</svg>

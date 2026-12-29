@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17182b">
+  <title>QueryLab — Database Practice</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="questions.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a href="#overview" class="brand" aria-label="QueryLab overview">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse cx="16" cy="8" rx="10" ry="4" stroke="currentColor" stroke-width="2.2"/><path d="M6 8v8c0 2.2 4.5 4 10 4s10-1.8 10-4V8M6 16v7c0 2.2 4.5 4 10 4s10-1.8 10-4v-7" stroke="currentColor" stroke-width="2.2"/></svg></span>
+        <span>Query<span class="brand-light">Lab</span><small>STUDY WORKSPACE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="main-nav" aria-label="Workspace"></nav>
+      <div class="side-divider"></div>
+      <div class="side-label">TOPICS</div>
+      <nav id="topic-nav" aria-label="Topics"></nav>
+      <div class="side-bottom"><span class="side-bottom-icon" id="side-bottom-icon"></span><span><strong>Personal workspace</strong><small>Progress stays on this device</small></span></div>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false"></button>
+        <div class="breadcrumbs"><span>Study workspace</span><span class="crumb-sep">/</span><strong id="crumb">Overview</strong></div>
+        <div class="local-badge"><span class="status-dot"></span><span id="save-label">Saved locally</span></div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <noscript>QueryLab needs JavaScript to run practice quizzes. Please enable it in your browser.</noscript>
+</body>
+</html>
